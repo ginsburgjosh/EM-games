@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Strip of the Day</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@600&family=Barlow+Semi+Condensed:wght@600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: the attending holding up a tracing at the nurses' station: "what's this?" One shot.
+   IDEA: a printed tracing torn off the cart: a rhythm strip or a full 12-lead.
+   PICTURE: the tracing itself on pink ECG paper, full width, the whole puzzle.
+   COLOUR and TYPE: ECG-paper pink grid on white, black trace, green/red only for the verdict; Barlow family.
+   LAYOUT: tracing full width on top, one answer box under it, verdict and teaching below. */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#121416);--card:light-dark(#ffffff,#1a1d20);--ink:light-dark(#16181b,#eceef0);--mute:light-dark(#5b626a,#a3abb3);--line:light-dark(#dde1e5,#2e3338);--soft:light-dark(#f4f5f6,#202428);
+--paper:light-dark(#fffafa,#1c1617);--gs:light-dark(#f6cfcf,#4a2a2c);--gl:light-dark(#ec9e9e,#7a3a3e);--trace:light-dark(#111,#f2f2f2);
+--hit:light-dark(#1d8048,#3cc47a);--miss:light-dark(#c8202f,#ff6a72)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Barlow Semi Condensed",Barlow,sans-serif;font-weight:700;line-height:1.05;margin:0}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.top{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px;padding:18px max(4vw,16px);border-bottom:1px solid var(--line)}
+.logo{display:flex;align-items:center;gap:10px}
+.logo h1{font-size:30px}
+.logo svg{width:38px;height:38px;flex:none}
+.date{color:var(--mute);font-size:15px}
+.tools{margin-left:auto}
+.btn{min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--card);font-weight:600}
+.btn.pri{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.wrap{max-width:1240px;margin:0 auto;padding:clamp(16px,3vw,32px) max(4vw,16px) 48px}
+.tracecard{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--paper)}
+.tbar{display:flex;flex-wrap:wrap;gap:6px 16px;justify-content:space-between;padding:10px 16px;font-size:14px;color:var(--mute);border-bottom:1px solid var(--gs)}
+.tbar b{color:var(--ink)}
+.scroll{overflow-x:auto}
+.scroll svg{display:block;width:100%;height:auto}
+.scroll svg.s{min-width:860px}.scroll svg.t{min-width:1100px}
+.hint{font-size:13px;color:var(--mute);padding:6px 16px;border-top:1px solid var(--gs)}
+.play{max-width:640px;margin:22px auto 0}
+.play h2{font-size:24px;margin-bottom:10px}
+.ask{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
+.ask input{min-height:52px;font-size:17px;padding:0 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--card)}
+.ask input:focus{border-color:var(--ink);outline:none}
+.sug{position:absolute;left:0;right:0;top:58px;z-index:5;list-style:none;margin:0;padding:6px;background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:0 16px 30px -12px rgba(0,0,0,.35);max-height:320px;overflow:auto}
+.sug li{padding:10px 12px;border-radius:8px;cursor:pointer}
+.sug li.on,.sug li:hover{background:var(--soft)}
+.note{color:var(--mute);font-size:14px}
+.res{max-width:820px;margin:22px auto 0;padding:22px;border-radius:16px;border:2px solid var(--c);background:var(--soft)}
+.res .v{font-family:"Barlow Semi Condensed";font-weight:700;font-size:20px;color:var(--c)}
+.res h2{font-size:clamp(28px,4vw,38px);margin:6px 0 4px}
+.res ul{margin:12px 0 0;padding-left:20px}.res li{margin:4px 0}
+.res p{margin:12px 0 0}
+.share{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:16px}
+.toast{position:fixed;left:50%;top:84px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .2s;z-index:20}
+.toast.on{opacity:1}
+textarea.copy{width:100%;min-height:70px;margin-top:10px;border-radius:10px;border:1px solid var(--line);background:var(--card);padding:10px;font:15px/1.4 Barlow;color:var(--ink)}
+.more{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 16px;border-radius:10px;border:1.5px solid var(--ink);color:var(--ink);font-weight:700;text-decoration:none}.more:hover{background:var(--card)}
+.link{background:none;border:0;padding:10px 0;min-height:44px;color:var(--mute);text-decoration:underline;text-underline-offset:3px}
+.foot{max-width:1240px;margin:0 auto;padding:0 max(4vw,16px) 32px}
+@media(max-width:600px){.tools{margin-left:0}}
+</style></head><body>
+<header class="top">
+  <div class="logo"><svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="10" fill="#fbe1e1"/><path d="M0 10H40M0 20H40M0 30H40M10 0V40M20 0V40M30 0V40" stroke="#ec9e9e" stroke-width="1"/><path d="M3 25H12L14 22 16 25H18L21 8 24 32 26 25H37" fill="none" stroke="#111" stroke-width="2.5" stroke-linejoin="round"/></svg><div><h1>Strip of the Day</h1><div class="date" id="date"></div></div></div>
+  <div class="tools"><select class="btn" id="pick" aria-label="Choose a tracing"></select></div>
+</header>
+<main class="wrap">
+  <section class="tracecard" aria-label="Tracing">
+    <div class="tbar"><span id="kind"></span><span>25 mm/s · 10 mm/mV</span></div>
+    <div class="scroll"><svg id="trace" role="img" aria-label="ECG tracing"></svg></div>
+    <div class="hint">Scroll sideways on a phone to see the whole tracing.</div>
+  </section>
+  <section class="play" id="play">
+    <h2>What is it? One guess.</h2>
+    <form class="ask" id="ask" autocomplete="off">
+      <input id="q" type="text" placeholder="Type a rhythm or diagnosis" aria-label="Your answer" role="combobox" aria-expanded="false" aria-controls="sug">
+      <button class="btn pri" type="submit">Lock it in</button>
+      <ul class="sug" id="sug" role="listbox" hidden></ul>
+    </form>
+    <p class="note">Pick from the list. You either get it or you don't.</p>
+  </section>
+  <div id="result"></div>
+</main>
+<p class="foot note">A new tracing every Tuesday, 52 in all. Rhythm strips and 12-leads are drawn from a simplified waveform model, not real patient tracings. Each answer links to the Life in the Fast Lane ECG Library. Results stay on this device.</p>
+<div class="toast" id="toast" role="status"></div>
+<script>
+{
+const FS=250;let N=1500;
+const gs=(t,c,w,a)=>{if(!a)return 0;const d=t-c;return a*Math.exp(-d*d/(2*w*w))};
+function rng(seed){return()=>{seed=(seed*1103515245+12345)>>>0;return seed/4294967296}}
+function addBeat(y,tq,o){
+  o=o||{};const pr=o.pr??0.16;
+  for(let i=Math.max(0,Math.floor((tq-0.45)*FS));i<Math.min(N,Math.ceil((tq+0.65)*FS));i++){const t=i/FS;let v=0;
+    if(o.p!==false)v+=gs(t,tq-pr,o.pw??0.025,o.pA??0.15);
+    if(o.w){v+=gs(t,tq,0.04,o.rA??1.1)+gs(t,tq+0.075,0.04,o.sA??-0.4)+gs(t,tq+(o.tOff??0.3),o.tW??0.07,o.tA??-0.4)}
+    else{v+=gs(t,tq-0.025,0.009,-0.1)+gs(t,tq,o.rW??0.011,o.rA??1.0)+gs(t,tq+0.028,0.011,o.sA??-0.25)+gs(t,tq+(o.tOff??0.3),o.tW??0.055,o.tA??0.3);
+      if(o.delta)v+=gs(t,tq-0.045,0.024,0.32)}
+    y[i]+=v}
+}
+function addP(y,tp,a,w){for(let i=Math.max(0,Math.floor((tp-0.1)*FS));i<Math.min(N,Math.ceil((tp+0.1)*FS));i++)y[i]+=gs(i/FS,tp,w??0.025,a??0.15)}
+const sines=(y,r,fr,amp)=>{const ph=fr.map(()=>r()*6.28);for(let i=0;i<N;i++){const t=i/FS;y[i]+=fr.reduce((s,f,k)=>s+amp*Math.sin(6.283*f*t+ph[k]),0)}};
+
+const R=[
+{id:"afib",a:"Atrial fibrillation",ctx:"74-year-old man with palpitations after a weekend of heavy drinking.",
+ gen(y,r){let t=0.2;while(t<6.2){addBeat(y,t,{p:false,tA:0.2});t+=0.38+r()*0.17}sines(y,r,[5.6,6.4,7.3],0.035)},
+ h:[["Rate","Ventricular rate about 130."],["Rhythm","Irregularly irregular: no two R-R intervals match."],["P waves","No discernible P waves; the baseline wavers finely."],["QRS","Narrow."],["Clue","Holiday heart: binge drinking is a classic trigger."]],
+ pearl:"Rate control with diltiazem or a beta blocker if stable; synchronized cardioversion if unstable. If the rhythm is irregular and wide, think pre-excited AFib and avoid AV nodal blockers."},
+{id:"chb",a:"Third-degree AV block",ctx:"81-year-old woman who passed out in church. HR 38, BP 92/50.",
+ gen(y,r){for(let t=0.12;t<6.2;t+=0.72)addP(y,t,0.16);for(let t=0.5;t<6.2;t+=1.6)addBeat(y,t,{p:false,w:true,rA:0.9,tA:-0.3,tOff:0.34})},
+ h:[["Rate","Atrial rate about 83; ventricular rate about 38."],["Rhythm","P waves regular; QRS complexes regular; the two ignore each other."],["P waves","P waves march straight through, landing anywhere, even inside T waves. PR never repeats."],["QRS","Wide: a ventricular escape rhythm."],["Clue","Atropine did nothing. Pads are on."]],
+ pearl:"Complete AV dissociation with a slow escape. Pace (transcutaneous, then transvenous). Look for reversible causes: hyperkalemia, digoxin or beta blocker/CCB toxicity, inferior MI, Lyme disease."},
+{id:"svt",a:"SVT",ctx:"28-year-old woman whose heart started racing suddenly while she bent over to tie her shoe.",
+ gen(y){for(let t=0.15;t<6.2;t+=0.333)addBeat(y,t,{p:false,tA:0.25,tOff:0.21,tW:0.045})},
+ h:[["Rate","About 180."],["Rhythm","Perfectly regular."],["P waves","None visible; they're buried in the QRS."],["QRS","Narrow."],["Clue","Sudden on, sudden off. It breaks with adenosine."]],
+ pearl:"Try a modified Valsalva first (strain, then lie flat with legs raised). Then adenosine 6 mg, then 12 mg, as a rapid push. Unstable: synchronized cardioversion."},
+{id:"wenck",a:"Second-degree AV block, Mobitz I",ctx:"23-year-old marathon runner; incidental finding on a pre-op ECG.",
+ gen(y){const prs=[0.16,0.26,0.33,null];let k=0;for(let t=0.1;t<6.2;t+=0.8){const pr=prs[k++%4];addP(y,t,0.15);if(pr)addBeat(y,t+pr,{p:false})}},
+ h:[["Rate","Atrial rate 75; ventricular rate about 55."],["Rhythm","Grouped beating: regularly irregular, in clusters."],["P waves","PR gets longer with each beat until one P wave isn't followed by a QRS."],["QRS","Narrow."],["Clue","Asymptomatic, high vagal tone."]],
+ pearl:"Wenckebach is usually at the AV node and benign, especially in athletes or during sleep. It typically responds to atropine. New Wenckebach with an inferior MI is common and usually transient."},
+{id:"vt",a:"Ventricular tachycardia",ctx:"66-year-old man with a prior anterior MI. Palpitations; BP 104/70, awake and talking.",
+ gen(y){for(let t=0.15;t<6.2;t+=0.353)addBeat(y,t,{p:false,w:true,rA:1.25,sA:-0.5,tA:-0.45,tOff:0.19,tW:0.06})},
+ h:[["Rate","About 170."],["Rhythm","Regular."],["P waves","No P waves before the complexes."],["QRS","Wide (over 120 ms) and identical beat to beat: monomorphic."],["Clue","Prior MI with scar. Being awake doesn't make it SVT."]],
+ pearl:"A regular wide-complex tachycardia in someone with structural heart disease is VT until proven otherwise. Stable: procainamide or amiodarone, or elective synchronized cardioversion. Unstable: synchronized cardioversion now."},
+{id:"hyperk",a:"Hyperkalemia",ctx:"58-year-old on dialysis who missed his last two sessions. Weak legs.",
+ gen(y){for(let t=0.25;t<6.2;t+=0.78)addBeat(y,t,{pA:0.04,pw:0.035,rA:0.85,rW:0.02,sA:-0.45,tA:0.95,tOff:0.27,tW:0.032})},
+ h:[["Rate","About 77."],["Rhythm","Regular."],["P waves","Flattened, barely visible."],["QRS","Widened, with tall, narrow, symmetric, peaked T waves."],["Clue","Missed dialysis twice."]],
+ pearl:"Stabilize the membrane first with IV calcium, then shift potassium (insulin with dextrose, albuterol), then remove it (dialysis, binders, diuresis). A normal ECG doesn't rule out a dangerous level."},
+{id:"flutter",a:"Atrial flutter",ctx:"69-year-old man with COPD; the monitor rate hasn't budged from 150 for an hour.",
+ gen(y){for(let i=0;i<N;i++){const ph=(i/FS*5)%1;y[i]+=0.14-0.3*ph+ (ph>0.85?0.3*(ph-0.85)/0.15:0)}for(let t=0.15;t<6.2;t+=0.4)addBeat(y,t,{p:false,tA:0.12})},
+ h:[["Rate","Exactly 150."],["Rhythm","Regular."],["P waves","Sawtooth flutter waves at about 300 per minute; every other one hides in the QRS or T wave."],["QRS","Narrow."],["Clue","A rate locked at 150 that never varies."]],
+ pearl:"A regular narrow tachycardia at 150 is flutter with 2:1 block until proven otherwise. Adenosine briefly unmasks the sawtooth but won't convert it. Rate control, or cardioversion at low energy."},
+{id:"wpw",a:"Wolff-Parkinson-White",ctx:"19-year-old college student with episodes of a racing heart; feels fine now.",
+ gen(y){for(let t=0.25;t<6.2;t+=0.8)addBeat(y,t,{pr:0.1,delta:true,rW:0.014,tA:0.22})},
+ h:[["Rate","About 75."],["Rhythm","Regular."],["P waves","Present, with a short PR (under 120 ms)."],["QRS","A slurred upstroke (delta wave) makes the QRS slightly wide."],["Clue","Paroxysmal palpitations in a young adult."]],
+ pearl:"Pre-excitation through an accessory pathway. If AFib develops, avoid AV nodal blockers (adenosine, diltiazem, beta blockers, digoxin, amiodarone): use procainamide or cardioversion. Refer for ablation."},
+{id:"torsades",a:"Torsades de pointes",ctx:"51-year-old on methadone, given ondansetron for vomiting. K 2.9, Mg 1.4.",
+ gen(y,r){for(let i=0;i<N;i++){const t=i/FS;y[i]+=1.1*Math.sin(6.283*0.3*t+0.6)*Math.sin(6.283*4.2*t)}sines(y,r,[0.7],0.05)},
+ h:[["Rate","About 250, varying."],["Rhythm","Irregular."],["P waves","None."],["QRS","Wide complexes whose height swells and shrinks, twisting around the baseline."],["Clue","Two QT-prolonging drugs plus low K and Mg."]],
+ pearl:"Give IV magnesium 2 g and fix potassium. Overdrive pacing or isoproterenol speeds the rate to shorten the QT. Pulseless or unstable: defibrillate (unsynchronized)."},
+{id:"bigem",a:"Ventricular bigeminy",ctx:"60-year-old complaining of \"skipped beats.\" The pulse oximeter reads a heart rate of 38.",
+ gen(y){let t=0.3;while(t<6.3){addBeat(y,t);addBeat(y,t+0.48,{p:false,w:true,rA:1.2,sA:-0.45,tA:-0.45,tOff:0.3});t+=1.6}},
+ h:[["Rate","About 75 total beats."],["Rhythm","Paired: every other beat comes early, then a pause."],["P waves","Normal P before each narrow beat; none before the early beats."],["QRS","Every other beat is early, wide and bizarre, with an opposite T wave."],["Clue","K 3.1. The oximeter misses the early beats."]],
+ pearl:"Every other beat is a PVC. Check potassium and magnesium, look for ischemia and stimulants. Early beats often don't make a palpable pulse, so the pulse rate can read half the true rate."},
+{id:"mobitz2",a:"Second-degree AV block, Mobitz II",ctx:"79-year-old man with lightheaded spells. HR 54.",
+ gen(y){let k=0;for(let t=0.1;t<6.2;t+=0.75){addP(y,t,0.15);if(k++%3!==2)addBeat(y,t+0.18,{p:false,rW:0.016,sA:-0.35,tA:0.25})}},
+ h:[["Rate","Atrial rate 80; ventricular rate about 55."],["Rhythm","Regularly irregular with dropped beats."],["P waves","PR stays constant, then a P wave suddenly isn't conducted."],["QRS","Slightly wide."],["Clue","Lightheaded spells in an older adult."]],
+ pearl:"Mobitz II is infranodal and can drop into complete heart block without warning. Atropine is unreliable: put pacer pads on and arrange transvenous or permanent pacing."},
+{id:"junctional",a:"Junctional rhythm",ctx:"70-year-old on digoxin and diltiazem; tired for a week.",
+ gen(y){for(let t=0.3;t<6.2;t+=1.25){addBeat(y,t,{p:false});addP(y,t+0.1,-0.08,0.02)}},
+ h:[["Rate","About 48."],["Rhythm","Regular."],["P waves","None before the QRS; a small inverted P just after it."],["QRS","Narrow."],["Clue","Two AV nodal drugs on board."]],
+ pearl:"A junctional escape runs 40 to 60. Look for drug effects (digoxin, beta blockers, CCBs), ischemia and sick sinus. An accelerated junctional rhythm (60 to 100) should make you think of digoxin toxicity."},
+{id:"mat",a:"Multifocal atrial tachycardia",ctx:"72-year-old woman in a severe COPD exacerbation.",
+ gen(y,r){let t=0.2;const pa=[0.15,0.25,-0.1,0.08],pr=[0.12,0.16,0.2];while(t<6.2){addBeat(y,t,{pA:pa[Math.floor(r()*4)],pr:pr[Math.floor(r()*3)],pw:0.02+r()*0.015});t+=0.45+r()*0.16}},
+ h:[["Rate","About 115."],["Rhythm","Irregularly irregular."],["P waves","Present before every QRS, in at least three different shapes, with varying PR intervals."],["QRS","Narrow."],["Clue","Severe lung disease."]],
+ pearl:"Often mistaken for AFib; look for P waves. Treat the lung disease and correct potassium and magnesium. Cardioversion doesn't work."},
+{id:"vf",a:"Ventricular fibrillation",ctx:"Collapsed in the waiting room. No pulse.",
+ gen(y,r){const fr=[4.3,5.1,6.2,3.6],ph=fr.map(()=>r()*6.28),am=[0.32,0.25,0.18,0.15];for(let i=0;i<N;i++){const t=i/FS;const env=0.75+0.35*Math.sin(6.283*0.45*t+1);y[i]+=env*fr.reduce((s,f,k)=>s+am[k]*Math.sin(6.283*f*t+ph[k]+0.8*Math.sin(t*1.7*k)),0)}},
+ h:[["Rate","Can't be measured."],["Rhythm","Chaotic."],["P waves","None."],["QRS","No organized complexes; coarse, irregular waves of varying shape and height."],["Clue","No pulse."]],
+ pearl:"Defibrillate immediately and resume compressions. Epinephrine after the second shock, amiodarone (300 mg) or lidocaine after the third."},
+{id:"first",a:"First-degree AV block",ctx:"64-year-old on metoprolol; incidental finding before a colonoscopy.",
+ gen(y){for(let t=0.4;t<6.3;t+=0.86)addBeat(y,t,{pr:0.32})},
+ h:[["Rate","About 70."],["Rhythm","Regular."],["P waves","Every P wave conducts, but the PR is long, about 320 ms."],["QRS","Narrow."],["Clue","On a beta blocker; asymptomatic."]],
+ pearl:"PR over 200 ms with every beat conducted. Usually benign; review AV nodal drugs. With a new bundle branch block or syncope, think about infranodal disease."}];
+
+
+
+/* ---------- 12-lead model ---------- */
+const LEADS=[["I","aVR","V1","V4"],["II","aVL","V2","V5"],["III","aVF","V3","V6"]];
+const BASE={I:{p:.1,q:-.05,r:.7,s:-.1,t:.25},II:{p:.15,q:-.05,r:1,s:-.15,t:.3},III:{p:.05,q:-.05,r:.45,s:-.2,t:.1},aVR:{p:-.12,q:0,r:.1,s:-.75,t:-.25},aVL:{p:.05,q:-.05,r:.4,s:-.2,t:.12},aVF:{p:.1,q:-.05,r:.7,s:-.15,t:.2},
+V1:{p:.06,q:0,r:.2,s:-1,t:-.1},V2:{p:.08,q:0,r:.35,s:-1.4,t:.45},V3:{p:.08,q:0,r:.7,s:-.9,t:.5},V4:{p:.08,q:-.03,r:1.3,s:-.45,t:.45},V5:{p:.08,q:-.05,r:1.2,s:-.25,t:.35},V6:{p:.08,q:-.05,r:.95,s:-.12,t:.28}};
+function leadSignal(L,G,beats,n){
+  const y=new Float64Array(n),w=G.qw||1,qt=G.qt||0.32;
+  for(const tq of beats){
+    for(let i=Math.max(0,Math.floor((tq-0.4)*FS));i<Math.min(n,Math.ceil((tq+0.85)*FS));i++){const t=i/FS;let v=0;
+      v+=gs(t,tq-G.pr,0.028,L.p*(G.pScale??1));
+      if(L.prs)v+=gs(t,tq-0.06,0.03,L.prs);
+      if(L.delta)v+=gs(t,tq-0.045,0.024,L.delta);
+      v+=gs(t,tq-0.025*w,0.009*w,L.q)+gs(t,tq,0.011*w,L.r)+gs(t,tq+0.03*w,0.011*w,L.s);
+      if(L.r2)v+=gs(t,tq+0.065*w,0.013*w,L.r2);
+      if(L.j)v+=gs(t,tq+0.045*w+(L.jw?0.03:0),L.jw||0.016,L.j);
+      if(L.st){const a=1/(1+Math.exp(-(t-(tq+0.04*w))/0.006)),b=1/(1+Math.exp((t-(tq+qt))/0.035));v+=L.st*a*b}
+      v+=gs(t,tq+qt*(L.tq||1),L.tw||G.tw||0.055,L.t*(G.tScale??1));
+      if(L.u)v+=gs(t,tq+qt+0.17,0.045,L.u);
+      y[i]+=v}}
+  return y;
+}
+const E=(id,a,ctx,G,ov,see,pearl)=>({id,kind:"12",a,ctx,G:Object.assign({rate:72,pr:.16,qw:1,qt:.32},G),ov,see,pearl});
+const ECGS=[
+E("ant","Anterior STEMI","58-year-old man, crushing chest pain for 40 minutes.",{rate:96},
+ {V1:{st:.25,t:.5,r:.05},V2:{st:.4,t:.8,r:.08,q:-.15},V3:{st:.45,t:.85,r:.15,q:-.2},V4:{st:.3,t:.65,r:.6},I:{st:.1,t:.35},aVL:{st:.12,t:.28},II:{st:-.04},III:{st:-.12,t:-.05},aVF:{st:-.1,t:0}},
+ ["ST elevation V1–V4, extending to I and aVL","Loss of R waves with early Q waves in V2–V3","Reciprocal ST depression in III and aVF"],
+ "Proximal LAD territory. Activate the cath lab; door-to-balloon under 90 minutes."),
+E("inf","Inferior STEMI","66-year-old woman with nausea and diaphoresis.",{rate:62},
+ {II:{st:.25,t:.55},III:{st:.35,t:.6,q:-.25},aVF:{st:.3,t:.55,q:-.15},I:{st:-.08,t:-.08},aVL:{st:-.2,t:-.2},V2:{st:-.05}},
+ ["ST elevation in II, III and aVF, greater in III than II","Reciprocal ST depression and T inversion in aVL","Q waves forming in III"],
+ "ST elevation greater in III than II suggests the RCA. Get a right-sided V4R: RV involvement means avoid nitrates and give fluids for hypotension."),
+E("lat","Lateral STEMI","54-year-old man with left arm heaviness.",{rate:84},
+ {I:{st:.2,t:.45},aVL:{st:.25,t:.4,q:-.15},V5:{st:.15,t:.45},V6:{st:.15,t:.4},III:{st:-.2,t:-.15},aVF:{st:-.12,t:.05},II:{st:-.03}},
+ ["ST elevation in I, aVL, V5 and V6","Reciprocal ST depression in III and aVF","Small Q wave in aVL"],
+ "High lateral STEMI is easy to miss because the elevation is small. Reciprocal depression in III is often the giveaway. Think circumflex or a diagonal branch."),
+E("post","Posterior STEMI","61-year-old woman with epigastric pain since 5 a.m.",{rate:70},
+ {V1:{r:.85,s:-.2,st:-.35,t:.35},V2:{r:1.1,s:-.35,st:-.4,t:.45},V3:{r:1.1,s:-.5,st:-.3,t:.45},V4:{st:-.12}},
+ ["Horizontal ST depression maximal in V1–V3","Tall R waves (R/S ratio over 1 in V2) with upright T waves","No elevation in the standard leads"],
+ "ST depression maximal in V1–V4 is a posterior STEMI until proven otherwise. Posterior leads V7–V9 confirm it. It's a cath-lab activation."),
+E("wellens","Wellens syndrome","52-year-old man with chest pain yesterday, now pain-free.",{rate:68},
+ {V1:{t:-.2},V2:{t:-.6,tw:.065},V3:{t:-.65,tw:.065},V4:{t:-.4,tw:.06}},
+ ["Deep, symmetric T-wave inversion in V2–V3","Preserved R waves, no Q waves","Little or no ST elevation, recorded while pain-free"],
+ "Critical proximal LAD stenosis. These patients need cath, not a stress test: stressing them can trigger a large anterior MI."),
+E("dewinter","de Winter T waves","49-year-old man with ongoing chest pressure.",{rate:88},
+ {V1:{j:-.15,jw:.025,t:.5},V2:{j:-.4,jw:.028,t:1.1,tw:.045},V3:{j:-.45,jw:.028,t:1.2,tw:.045},V4:{j:-.35,jw:.028,t:1,tw:.045},V5:{j:-.15,jw:.025},aVR:{st:.12}},
+ ["Upsloping ST depression at the J point in V1–V4","Tall, symmetric T waves in the same leads","Slight ST elevation in aVR"],
+ "A STEMI equivalent from acute proximal LAD occlusion. Activate the cath lab even without classic ST elevation."),
+E("peri","Pericarditis","24-year-old man with sharp chest pain that's better sitting forward. Had a cold last week.",{rate:104},
+ {I:{st:.2,prs:-.08},II:{st:.25,prs:-.1},III:{st:.1,prs:-.05},aVF:{st:.2,prs:-.08},aVL:{st:.06},V2:{st:.2,prs:-.07},V3:{st:.25,prs:-.08},V4:{st:.25,prs:-.08},V5:{st:.22,prs:-.08},V6:{st:.2,prs:-.07},aVR:{st:-.2,prs:.1}},
+ ["Diffuse, concave ST elevation","PR depression in most leads","PR elevation and ST depression in aVR, with no other reciprocal changes"],
+ "Diffuse concave elevation with PR depression, and reciprocal change only in aVR. NSAIDs plus colchicine. Get an echo for effusion."),
+E("lbbb","Left bundle branch block","72-year-old with shortness of breath; no old ECG on file.",{rate:74,qw:2.3},
+ {V1:{r:.05,s:-1.5,st:.2,t:.35,q:0},V2:{r:.08,s:-2,st:.3,t:.5},V3:{r:.15,s:-1.6,st:.25,t:.45},V4:{r:.6,s:-.6,st:0,t:.1},V5:{q:0,r:1,r2:.8,s:0,st:-.15,t:-.3},V6:{q:0,r:.9,r2:.8,s:0,st:-.15,t:-.3},I:{q:0,r:.7,r2:.5,s:0,st:-.1,t:-.2},aVL:{q:0,r:.6,r2:.5,s:0,st:-.1,t:-.2},aVR:{r:0,s:-.8,t:.2}},
+ ["Wide QRS (about 150 ms)","Broad, notched R waves in I, aVL, V5 and V6 with no septal Q waves","Deep, wide QS in V1–V2 with discordant ST and T changes"],
+ "New LBBB alone is no longer treated as a STEMI equivalent. Use the modified Sgarbossa criteria to look for occlusion MI."),
+E("rbbb","Right bundle branch block","45-year-old, routine pre-op ECG.",{rate:70,qw:1.35},
+ {V1:{r:.25,s:-.45,r2:.7,t:-.25},V2:{r:.3,s:-.8,r2:.5,t:-.15},I:{s:-.35},V5:{s:-.3},V6:{s:-.35},aVL:{s:-.2}},
+ ["QRS about 120 ms","rSR′ (\"rabbit ears\") in V1–V2","Wide, slurred S waves in I and V6"],
+ "Often benign in isolation. A new RBBB with chest pain or hypoxia should raise concern for PE or an anterior MI."),
+E("brugada","Brugada pattern","33-year-old man who passed out at a family barbecue. His uncle died suddenly at 40.",{rate:76},
+ {V1:{r:.15,s:-.6,st:.38,t:-.3,tw:.06},V2:{r:.25,s:-.9,st:.32,t:-.25,tw:.06}},
+ ["Coved ST elevation of 2 mm or more in V1–V2","Descends into an inverted T wave","Normal intervals otherwise"],
+ "Type 1 Brugada with syncope or a family history of sudden death needs cardiology and likely an ICD. Fever and sodium-channel blockers unmask it."),
+E("hyperk","Hyperkalemia","58-year-old on dialysis who missed his last two sessions.",{rate:70,qw:1.7,pScale:.25,tw:.035,qt:.28},
+ {V2:{t:1.1},V3:{t:1.2},V4:{t:1.1},V5:{t:.9},II:{t:.8},aVF:{t:.6},I:{t:.6},V6:{t:.7}},
+ ["Tall, narrow, symmetric peaked T waves","Flattened P waves","Widened QRS"],
+ "Give IV calcium first to stabilize the membrane, then shift potassium (insulin with dextrose, albuterol), then remove it. A normal ECG doesn't rule out a dangerous level."),
+E("hypok","Hypokalemia","40-year-old with a week of vomiting and leg cramps.",{rate:80,tScale:.3},
+ {V2:{u:.35,st:-.08},V3:{u:.35,st:-.1},V4:{u:.3,st:-.1},II:{u:.2,st:-.07},V5:{u:.18,st:-.07},V6:{u:.12},I:{u:.1},aVF:{u:.12}},
+ ["Flattened T waves","Prominent U waves, best in V2–V3","Mild ST depression"],
+ "U waves and flat T waves suggest low potassium (and often low magnesium). Replace magnesium too, or the potassium won't stay up."),
+E("longqt","Long QT","35-year-old on methadone with palpitations.",{rate:62,qt:.5,tw:.075},{},
+ ["QT ends past the midpoint between beats","QTc roughly 580 ms","Broad, late T waves"],
+ "QTc over 500 ms puts patients at risk of torsades. Stop QT-prolonging drugs and replace potassium and magnesium."),
+E("dig","Digoxin effect","80-year-old with atrial fibrillation in the past, on digoxin for years. Feels fine.",{rate:66,qt:.27},
+ {I:{st:-.22,t:0},II:{st:-.25,t:0},III:{st:-.12,t:0},aVF:{st:-.22,t:0},V4:{st:-.25,t:.04},V5:{st:-.3,t:0},V6:{st:-.25,t:0}},
+ ["Sagging, scooped (\"Salvador Dalí\") ST depression in the lateral leads","Short QT","Flattened T waves"],
+ "Digoxin effect is expected on therapy and isn't toxicity. Toxicity looks different: bradycardia, AV block, ectopy, bidirectional VT."),
+E("lvh","Left ventricular hypertrophy","68-year-old with long-standing untreated hypertension.",{rate:72},
+ {V1:{s:-2.4},V2:{s:-2.8},V3:{s:-1.6},V5:{r:2.7,st:-.12,t:-.35,tw:.07},V6:{r:2.2,st:-.12,t:-.3,tw:.07},I:{r:1.2,st:-.08,t:-.2},aVL:{r:1.3,st:-.1,t:-.25}},
+ ["Very tall R waves in V5–V6 and aVL; deep S waves in V1–V2","Asymmetric ST depression and T inversion in the lateral leads (strain)","Normal QRS width"],
+ "Strain changes can mimic ischemia. Comparing with an old ECG is the best way to tell them apart."),
+E("tca","Tricyclic antidepressant toxicity","22-year-old found drowsy with an empty bottle of her mother's amitriptyline.",{rate:120,qw:1.6},
+ {aVR:{r:.1,s:-.6,r2:.55},I:{s:-.4},aVL:{s:-.35},II:{s:-.2}},
+ ["Sinus tachycardia","Wide QRS (over 100 ms)","Tall terminal R wave in aVR and deep S waves in I and aVL"],
+ "Sodium-channel blockade. Give sodium bicarbonate boluses for QRS over 100 ms, and be ready for seizures and wide-complex dysrhythmias."),
+E("hypotherm","Hypothermia (Osborn waves)","Found outside after a cold night; core temperature 29 °C.",{rate:44,qt:.42},
+ {II:{j:.45,jw:.022},III:{j:.38,jw:.022},aVF:{j:.42,jw:.022},V3:{j:.45,jw:.022},V4:{j:.55,jw:.022},V5:{j:.5,jw:.022},V6:{j:.42,jw:.022},I:{j:.2,jw:.02}},
+ ["Bradycardia","Positive notches at the J point (Osborn waves), largest in the mid-precordial leads","Prolonged intervals"],
+ "Osborn waves grow as temperature falls. Handle gently, rewarm actively, and expect VF below about 28 °C."),
+E("pe","Pulmonary embolism (right heart strain)","62-year-old, short of breath 3 weeks after knee surgery. SpO₂ 89%.",{rate:118},
+ {I:{s:-.35},III:{q:-.2,t:-.2},aVF:{t:-.05},V1:{r2:.2,t:-.3},V2:{t:-.35},V3:{t:-.3},V4:{t:-.15}},
+ ["Sinus tachycardia","S wave in I, Q wave and inverted T in III (S1Q3T3)","T-wave inversion in V1–V4 from right ventricular strain"],
+ "Sinus tachycardia is the most common finding. Right heart strain changes mark a bigger clot and higher risk. S1Q3T3 is classic but insensitive.")];
+
+function addSpike(y,t){const i=Math.round(t*FS);for(let k=0;k<3;k++)if(i+k<N)y[i+k]+=k===0?1.4:k===1?-0.5:0}
+R.push(
+{id:"stach",a:"Sinus tachycardia",ctx:"34-year-old with a fever of 39.4 °C and vomiting for two days.",
+ gen(y){for(let t=0.2;t<6.2;t+=0.46)addBeat(y,t,{pr:0.13,tOff:0.24,tW:0.045})},
+ h:[["Rate","About 130."],["Rhythm","Regular, with gradual onset."],["P waves","Upright P before every QRS, with a normal PR."],["QRS","Narrow."],["Clue","Fever and dehydration."]],
+ pearl:"Sinus tachycardia is a symptom, not a diagnosis: treat the cause (fever, pain, hypovolemia, sepsis, PE, anemia, withdrawal). Don't rate-control it."},
+{id:"sbrady",a:"Sinus bradycardia",ctx:"58-year-old with an inferior MI in progress; HR 42, BP 88/50.",
+ gen(y){for(let t=0.4;t<6.2;t+=1.43)addBeat(y,t)},
+ h:[["Rate","About 42."],["Rhythm","Regular."],["P waves","Normal P before every QRS, PR normal."],["QRS","Narrow."],["Clue","Inferior MI: the RCA supplies the sinus and AV nodes in most people."]],
+ pearl:"Symptomatic: atropine 1 mg (repeat to 3 mg), then pacing or an epinephrine/dopamine infusion. Inferior MI bradycardia usually responds to atropine."},
+{id:"paced",a:"Paced rhythm",ctx:"84-year-old with a device in her left chest; here for a fall. Feels fine.",
+ gen(y){for(let t=0.3;t<6.2;t+=0.86){addSpike(y,t-0.02);addBeat(y,t,{p:false,w:true,rA:-1.0,sA:0.35,tA:0.4,tOff:0.32})}},
+ h:[["Rate","Exactly 70."],["Rhythm","Perfectly regular."],["P waves","None conducting; a sharp vertical spike precedes every QRS."],["QRS","Wide, with an LBBB-like shape and discordant T waves."],["Clue","A device in the left chest."]],
+ pearl:"Ventricular pacing from the RV apex looks like LBBB. Sgarbossa (modified) criteria still help find occlusion MI. Check the spike, the capture and the rate."},
+{id:"failcap",a:"Pacemaker failure to capture",ctx:"79-year-old with a pacemaker for heart block; dizzy since this morning. HR 30.",
+ gen(y){let k=0;for(let t=0.3;t<6.2;t+=0.86){addSpike(y,t-0.02);if(k++%3===0)addBeat(y,t,{p:false,w:true,rA:-1.0,sA:0.35,tA:0.4,tOff:0.32})}},
+ h:[["Rate","Spikes at 70, but only about 25 QRS complexes per minute."],["Rhythm","Regular spikes; QRS only after some of them."],["P waves","Not seen."],["QRS","Wide paced complexes after only one in three spikes."],["Clue","Spikes with nothing after them."]],
+ pearl:"Spikes without QRS complexes means failure to capture: lead dislodgement, rising threshold (hyperkalemia, ischemia, drugs) or a fractured lead. Put on transcutaneous pads and get a chest film and potassium."},
+{id:"aivr",a:"Accelerated idioventricular rhythm",ctx:"Ten minutes after thrombolysis for a large anterior STEMI. BP 118/70.",
+ gen(y){for(let t=0.3;t<6.2;t+=0.73)addBeat(y,t,{p:false,w:true,rA:1.1,sA:-0.45,tA:-0.4,tOff:0.3})},
+ h:[["Rate","About 82."],["Rhythm","Regular."],["P waves","None before the QRS."],["QRS","Wide, ventricular in origin, but not fast."],["Clue","Right after reperfusion."]],
+ pearl:"AIVR (a ventricular rhythm at 50 to 110) is a classic reperfusion rhythm. It's usually benign and self-limiting: don't suppress it with antiarrhythmics, which can leave no rhythm at all."},
+{id:"twoone",a:"Second-degree AV block, 2:1",ctx:"77-year-old with fatigue for a week. HR 40.",
+ gen(y){let k=0;for(let t=0.15;t<6.2;t+=0.75){addP(y,t,0.15);if(k++%2===0)addBeat(y,t+0.2,{p:false})}},
+ h:[["Rate","Atrial rate 80; ventricular rate 40."],["Rhythm","Regular."],["P waves","Two P waves for every QRS; the PR of conducted beats is constant."],["QRS","Narrow."],["Clue","Every other P wave is blocked."]],
+ pearl:"With 2:1 block you can't tell Mobitz I from Mobitz II on one strip. A wide QRS suggests infranodal (Mobitz II-type) disease. Treat as high risk if symptomatic: pads on."},
+{id:"pause",a:"Sinus pause",ctx:"72-year-old with episodes of lightheadedness, sometimes followed by palpitations.",
+ gen(y){[0.3,1.15,2.0,5.1,5.95].forEach(t=>addBeat(y,t))},
+ h:[["Rate","About 50 overall, with a long gap."],["Rhythm","Regular, then a 3-second pause."],["P waves","Normal P waves, then none at all during the pause."],["QRS","Narrow."],["Clue","Lightheaded spells, sometimes with fast palpitations: tachy-brady."]],
+ pearl:"Sinus node dysfunction (sick sinus syndrome). Pauses over 3 seconds or symptomatic pauses usually need a pacemaker. Review AV nodal and sinus-slowing drugs."},
+{id:"pac",a:"Premature atrial contractions",ctx:"40-year-old who drinks five coffees a day; feels \"flip-flops\" in her chest.",
+ gen(y){[0.3,1.1,1.6,2.6,3.4,3.9,4.9,5.7].forEach((t,i)=>addBeat(y,t,(i===2||i===5)?{pA:-0.06,pr:0.12}:{}))},
+ h:[["Rate","About 80."],["Rhythm","Irregular because of early beats."],["P waves","The early beats have a P wave of different shape."],["QRS","Narrow, same as the normal beats."],["Clue","Lots of caffeine."]],
+ pearl:"PACs are early beats from the atria, with an abnormal P wave and usually a narrow QRS. Generally benign; cut back on caffeine, alcohol and stimulants. Frequent PACs can precede AF."},
+{id:"vescape",a:"Ventricular escape rhythm",ctx:"Found unresponsive at home with a weak pulse. HR 30, BP 70/40.",
+ gen(y){for(let t=0.4;t<6.2;t+=2.0)addBeat(y,t,{p:false,w:true,rA:1.0,sA:-0.5,tA:-0.4,tOff:0.36,tW:0.09})},
+ h:[["Rate","About 30."],["Rhythm","Regular."],["P waves","None."],["QRS","Very wide and slow."],["Clue","Barely perfusing."]],
+ pearl:"A ventricular escape rhythm (20 to 40) means everything above has failed. Pace, and look for hyperkalemia, drug toxicity and ischemia. Never suppress it."},
+{id:"sinarr",a:"Sinus arrhythmia",ctx:"16-year-old with a normal exam at a sports physical. The rate speeds and slows with breathing.",
+ gen(y){let t=0.3,k=0;while(t<6.2){addBeat(y,t);t+=0.85+0.25*Math.sin(k++*1.1)}},
+ h:[["Rate","About 70, varying."],["Rhythm","Irregular in a smooth, cyclical pattern."],["P waves","Identical normal P before every QRS."],["QRS","Narrow."],["Clue","It speeds up on inspiration."]],
+ pearl:"Respiratory sinus arrhythmia is normal, especially in the young and fit. Same P shape every beat is what separates it from MAT, AF and PACs."});
+
+ECGS.push(
+E("avr","Left main occlusion","66-year-old with crushing chest pain, sweaty and grey. BP 86/50.",{rate:104},
+ {aVR:{st:.3,t:.2},V1:{st:.12},I:{st:-.2,t:.05},II:{st:-.25,t:.05},III:{st:-.12},aVF:{st:-.2},aVL:{st:-.12},V3:{st:-.15},V4:{st:-.3,t:.1},V5:{st:-.35,t:.05},V6:{st:-.3,t:.05}},
+ ["ST elevation in aVR (and V1), greater in aVR","Widespread ST depression in 6 or more leads","Sinus tachycardia"],
+ "STE in aVR with diffuse depression means left main or three-vessel disease (or global subendocardial ischemia). With ongoing pain or shock, get cardiology on the phone now."),
+E("lafb","Left anterior fascicular block","63-year-old with hypertension; routine ECG.",{rate:72},
+ {I:{q:-.15,r:.8,s:0},aVL:{q:-.18,r:.9,s:0},II:{q:0,r:.25,s:-.7},III:{q:0,r:.2,s:-.95},aVF:{q:0,r:.2,s:-.85}},
+ ["Left axis deviation (about −60°)","qR in I and aVL","rS in II, III and aVF"],
+ "LAFB alone is benign. LAFB plus RBBB is a bifascicular block; add a long PR and it's 'trifascicular', which raises concern with syncope."),
+E("rvh","Right ventricular hypertrophy","45-year-old with pulmonary hypertension and leg swelling.",{rate:88},
+ {V1:{r:1.2,s:-.2,st:-.1,t:-.3},V2:{r:.9,s:-.5,t:-.25},V5:{r:.4,s:-.7},V6:{r:.3,s:-.6},I:{r:.2,s:-.5},aVF:{r:.9},III:{r:.9}},
+ ["Right axis deviation","Dominant R wave in V1 (R/S over 1)","Deep S waves in V5–V6 with RV strain in V1–V2"],
+ "Think pulmonary hypertension, chronic lung disease, PE or congenital heart disease. A dominant R in V1 also occurs in posterior MI, RBBB and WPW."),
+E("hypercalc","Hypercalcemia","62-year-old with lung cancer, confused and constipated. Calcium 15.2.",{rate:78,qt:.24},{},
+ ["Short QT interval","ST segment barely present: T wave follows the QRS almost immediately","Otherwise normal"],
+ "Short QT from high calcium. Treat with aggressive IV fluids, then calcitonin and a bisphosphonate; dialysis for severe cases."),
+E("hypocalc","Hypocalcemia","50-year-old after a thyroidectomy with tingling lips and hand cramps.",{rate:74,qt:.46,tw:.05},{},
+ ["Long QT from a long, flat ST segment","T wave itself is normal width","Otherwise normal"],
+ "Hypocalcemia lengthens the ST segment, not the T wave. Check magnesium too. Symptomatic: IV calcium gluconate."),
+E("ber","Benign early repolarization","24-year-old soccer player, routine pre-participation ECG. No symptoms.",{rate:58},
+ {V2:{st:.2,j:.08,jw:.012,t:.75},V3:{st:.22,j:.1,jw:.012,t:.8},V4:{st:.2,j:.1,jw:.012,t:.75},V5:{st:.12,j:.06,jw:.012,t:.55},II:{st:.08,t:.45}},
+ ["Concave ST elevation in V2–V5","J-point notching (\"fish hook\")","Tall T waves, no reciprocal depression, slow heart rate"],
+ "Diagnosis of exclusion in young, healthy people. Ominous features (reciprocal change, convex ST, new Q waves, symptoms) mean it's something else. Compare with an old ECG."),
+E("lvan","LV aneurysm","70-year-old with an anterior MI three months ago; mild dyspnea, no chest pain.",{rate:76},
+ {V1:{r:.02,q:-.6,st:.18,t:.15},V2:{r:.02,q:-.9,s:-.3,st:.25,t:.2},V3:{r:.05,q:-.8,s:-.2,st:.22,t:.2},V4:{r:.3,q:-.4,st:.12,t:.15}},
+ ["Persistent ST elevation in V1–V4","Deep Q waves (QS complexes)","Small T waves relative to the QRS (T/QRS ratio under 0.36)"],
+ "Old MI with persistent ST elevation from an aneurysm. Small T waves and deep Q waves help separate it from acute STEMI; an old ECG is gold."),
+E("lowv","Low QRS voltage (pericardial effusion)","56-year-old with lung cancer and two weeks of increasing breathlessness. HR 112.",{rate:112},
+ {I:{r:.2,s:-.05,t:.08},II:{r:.25,s:-.05,t:.08},III:{r:.12,t:.03},aVR:{r:.05,s:-.2,t:-.08},aVL:{r:.1,t:.03},aVF:{r:.18,t:.05},V1:{r:.08,s:-.3,t:-.03},V2:{r:.1,s:-.4,t:.12},V3:{r:.25,s:-.3,t:.12},V4:{r:.4,s:-.15,t:.12},V5:{r:.35,s:-.1,t:.1},V6:{r:.3,s:-.05,t:.08}},
+ ["Sinus tachycardia","Low voltage in every lead","No ST elevation"],
+ "Low voltage plus tachycardia in a breathless patient: think pericardial effusion and look with ultrasound. Electrical alternans, if present, suggests tamponade."),
+E("larev","Limb lead reversal","Routine ECG on a 40-year-old with no symptoms; the tech is new.",{rate:72},
+ {I:{p:-.1,r:.1,s:-.7,t:-.25},aVR:{p:.1,r:.7,s:-.1,t:.25},aVL:{p:.15,r:1,s:-.15,t:.3},II:{p:.05,r:.45,s:-.2,t:.1},III:{p:.15,r:1,s:-.15,t:.3}},
+ ["Lead I is completely inverted (negative P, QRS and T)","aVR looks upright","Precordial leads are normal"],
+ "Inverted lead I with normal precordial R-wave progression is left arm/right arm reversal. Dextrocardia inverts lead I too, but the R waves fade across V1–V6. Repeat the ECG."),
+E("nsr","Normal sinus rhythm","26-year-old with anxiety and a vague chest twinge; normal exam.",{rate:76},{},
+ ["Normal rate and axis","Normal intervals","No ST or T abnormalities"],
+ "Sometimes the answer is normal. A systematic read (rate, rhythm, axis, intervals, morphology) is how you earn the confidence to say so."));
+
+const LINK={afib:"atrial-fibrillation-ecg-library",chb:"av-block-3rd-degree-complete-heart-block",svt:"supraventricular-tachycardia-svt-ecg-library",wenck:"av-block-2nd-degree-mobitz-i-wenckebach-phenomenon",vt:"ventricular-tachycardia-monomorphic-ecg-library",hyperk:"hyperkalaemia-ecg-library",flutter:"atrial-flutter-ecg-library",wpw:"pre-excitation-syndromes-ecg-library",torsades:"polymorphic-vt-and-torsades-de-pointes-tdp",bigem:"premature-ventricular-complex-pvc-ecg-library",mobitz2:"av-block-2nd-degree-mobitz-ii-hay-block",junctional:"junctional-escape-rhythm-ecg-library",mat:"multifocal-atrial-tachycardia-mat-ecg-library",vf:"ventricular-fibrillation-vf-ecg-library",first:"first-degree-heart-block-ecg-library",ant:"anterior-myocardial-infarction-ecg-library",inf:"inferior-stemi-ecg-library",lat:"lateral-stemi-ecg-library",post:"posterior-myocardial-infarction-ecg-library",wellens:"wellens-syndrome-ecg-library",dewinter:"de-winter-t-wave-ecg-library",peri:"pericarditis-ecg-library",lbbb:"left-bundle-branch-block-lbbb-ecg-library",rbbb:"right-bundle-branch-block-rbbb-ecg-library",brugada:"brugada-syndrome-ecg-library",hypok:"hypokalaemia-ecg-library",longqt:"ecg-in-toxicology",dig:"digoxin-effect-ecg-library",lvh:"left-ventricular-hypertrophy-lvh-ecg-library",tca:"tricyclic-overdose-sodium-channel-blocker-toxicity",hypotherm:"hypothermia-ecg-library",pe:"ecg-changes-in-pulmonary-embolism",stach:"sinus-tachycardia-ecg-library",sbrady:"sinus-bradycardia-ecg-library",paced:"pacemaker-rhythms-normal-patterns",failcap:"pacemaker-malfunction-ecg-library",aivr:"accelerated-idioventricular-rhythm-aivr",twoone:"av-block-2nd-degree-fixed-ratio-blocks",pause:"sinus-node-dysfunction-sick-sinus-syndrome",pac:"premature-atrial-complex-pac",vescape:"ventricular-escape-rhythm-ecg-library",sinarr:"sinus-arrhythmia-ecg-library",avr:"lmca-occlusion-st-elevation-in-avr",lafb:"left-anterior-fascicular-block-lafb-ecg-library",rvh:"right-ventricular-hypertrophy-rvh-ecg-library",hypercalc:"hypercalcaemia-ecg-library",hypocalc:"hypocalcaemia-ecg-library",ber:"benign-early-repolarisation-ecg-library",lvan:"left-ventricular-aneursym-ecg-library",lowv:"low-qrs-voltage-ecg-library",larev:"lead-reversal-left-arm-right-arm-ecg-library",nsr:"normal-sinus-rhythm-ecg-library"};
+const ALL=[];{const rh=R.filter(r=>r.id!=="hyperk").map(r=>Object.assign(r,{kind:"strip",see:r.h.slice(0,4).map(x=>x[1])}));
+  const a=[...ECGS],b=[...rh];while(a.length||b.length){if(a.length)ALL.push(a.shift());if(b.length)ALL.push(b.shift())}}
+
+const NAMES0=["Atrial fibrillation|afib|a fib|af","Atrial flutter|flutter","SVT|avnrt|supraventricular tachycardia","Multifocal atrial tachycardia|mat","Sinus tachycardia","Ventricular tachycardia|vt|monomorphic vt","Torsades de pointes|polymorphic vt|torsades","Ventricular fibrillation|vf|vfib","Asystole","First-degree AV block|first degree heart block","Second-degree AV block, Mobitz I|wenckebach|mobitz 1|mobitz i","Second-degree AV block, Mobitz II|mobitz 2|mobitz ii","Third-degree AV block|complete heart block|chb","Junctional rhythm|junctional escape","Sinus bradycardia","Idioventricular rhythm","Accelerated idioventricular rhythm|aivr","Paced rhythm","Ventricular bigeminy|bigeminy|pvcs","Premature atrial contractions|pacs","Wolff-Parkinson-White|wpw|pre-excitation","Normal sinus rhythm|nsr|normal ecg",
+"Anterior STEMI|lad occlusion","Inferior STEMI","Lateral STEMI|high lateral stemi","Posterior STEMI","Wellens syndrome|wellens","de Winter T waves|de winter","Pericarditis","Benign early repolarization|early repolarization|ber","Left bundle branch block|lbbb","Right bundle branch block|rbbb","Left anterior fascicular block|lafb","Brugada pattern|brugada","Hyperkalemia|hyperk","Hypokalemia|hypok","Hypercalcemia","Hypocalcemia","Long QT|prolonged qt","Digoxin effect","Digoxin toxicity","Left ventricular hypertrophy|lvh","Right ventricular hypertrophy|rvh","Tricyclic antidepressant toxicity|tca","Hypothermia (Osborn waves)|osborn|hypothermia","Pulmonary embolism (right heart strain)|pe|s1q3t3|right heart strain","Left main occlusion","Takotsubo cardiomyopathy","LV aneurysm"].map(x=>{const p=x.split("|");return {n:p[0],al:p.slice(1)}}).sort((a,b)=>a.n.localeCompare(b.n));
+const NAMES=`Atrial fibrillation|afib|a fib|af|afib with rvr
+Atrial flutter|flutter|aflutter
+SVT|avnrt|supraventricular tachycardia|psvt
+AVRT|orthodromic avrt|antidromic avrt
+Atrial tachycardia|ectopic atrial tachycardia|focal atrial tachycardia
+Multifocal atrial tachycardia|mat
+Wandering atrial pacemaker|wap
+Ectopic atrial rhythm
+Sinus tachycardia|stach
+Sinus bradycardia|sbrady
+Sinus arrhythmia|respiratory sinus arrhythmia
+Sinus pause|sinus arrest|sick sinus syndrome|sinus node dysfunction|tachy-brady syndrome
+Sinoatrial exit block|sa block
+Normal sinus rhythm|nsr|normal ecg|normal
+Ventricular tachycardia|vt|vtach|monomorphic vt
+Torsades de pointes|polymorphic vt|torsades|tdp
+Bidirectional VT
+Fascicular VT|belhassen vt
+RVOT VT|right ventricular outflow tract tachycardia
+Ventricular flutter
+Ventricular fibrillation|vf|vfib|coarse vf
+Fine ventricular fibrillation|fine vf
+Asystole
+Pulseless electrical activity|pea
+Agonal rhythm
+Ventricular escape rhythm|idioventricular rhythm
+Accelerated idioventricular rhythm|aivr
+Junctional rhythm|junctional escape|junctional escape rhythm
+Accelerated junctional rhythm|junctional tachycardia
+Premature atrial contractions|pacs|pac|atrial ectopics|premature atrial complexes
+Premature junctional contractions|pjcs
+Ventricular bigeminy|bigeminy|pvcs|premature ventricular contractions
+Ventricular trigeminy|trigeminy
+PVC couplets|couplets
+Nonsustained VT|nsvt
+R-on-T phenomenon|r on t
+First-degree AV block|first degree heart block|1st degree av block
+Second-degree AV block, Mobitz I|wenckebach|mobitz 1|mobitz i|mobitz type 1
+Second-degree AV block, Mobitz II|mobitz 2|mobitz ii|mobitz type 2
+Second-degree AV block, 2:1|2:1 block|2 to 1 av block|two to one
+High-grade AV block|advanced av block
+Third-degree AV block|complete heart block|chb|3rd degree heart block
+AV dissociation|isorhythmic av dissociation
+Paced rhythm|ventricular paced|pacemaker|v-paced
+Atrial paced rhythm|a-paced
+Dual-chamber paced rhythm|av paced|dual chamber pacing
+Pacemaker failure to capture|failure to capture|loss of capture
+Pacemaker failure to sense|undersensing|failure to sense
+Pacemaker oversensing|oversensing
+Pacemaker-mediated tachycardia|pmt
+Wolff-Parkinson-White|wpw|pre-excitation|preexcitation|delta wave
+Pre-excited atrial fibrillation|wpw with afib|afib with wpw
+Lown-Ganong-Levine
+Anterior STEMI|lad occlusion|anterior mi|anteroseptal stemi
+Inferior STEMI|inferior mi|rca occlusion
+Lateral STEMI|high lateral stemi|lateral mi|circumflex occlusion
+Posterior STEMI|posterior mi|inferobasal mi
+Right ventricular infarction|rv infarct|rv mi
+Left main occlusion|avr elevation|st elevation in avr|three vessel disease|lmca
+Wellens syndrome|wellens
+de Winter T waves|de winter
+Hyperacute T waves
+NSTEMI|subendocardial ischemia|st depression ischemia
+Sgarbossa-positive LBBB|sgarbossa|lbbb with mi
+Old MI|q waves|prior infarct
+LV aneurysm|left ventricular aneurysm
+Takotsubo cardiomyopathy|takotsubo|stress cardiomyopathy
+Pericarditis|acute pericarditis
+Myocarditis
+Pericardial effusion|electrical alternans|tamponade
+Low QRS voltage (pericardial effusion)|low voltage|low qrs voltage
+Benign early repolarization|early repolarization|ber|high take-off
+Left bundle branch block|lbbb
+Right bundle branch block|rbbb|incomplete rbbb
+Left anterior fascicular block|lafb|left anterior hemiblock
+Left posterior fascicular block|lpfb
+Bifascicular block
+Trifascicular block
+Nonspecific intraventricular conduction delay|ivcd
+Brugada pattern|brugada|brugada syndrome
+Arrhythmogenic RV cardiomyopathy|arvc|epsilon wave
+Hypertrophic cardiomyopathy|hcm|hocm
+Left ventricular hypertrophy|lvh
+Right ventricular hypertrophy|rvh
+Left atrial enlargement|lae|p mitrale
+Right atrial enlargement|rae|p pulmonale
+Left axis deviation|lad axis
+Right axis deviation|rad
+Dextrocardia
+Limb lead reversal|lead reversal|arm lead reversal|la ra reversal
+Artifact|motion artifact|tremor artifact
+Hyperkalemia|hyperk|high potassium
+Hypokalemia|hypok|low potassium
+Hypercalcemia|high calcium
+Hypocalcemia|low calcium
+Hypomagnesemia|low magnesium
+Long QT|prolonged qt|long qt syndrome|lqts
+Short QT syndrome|short qt
+Digoxin effect|dig effect
+Digoxin toxicity|dig toxicity
+Tricyclic antidepressant toxicity|tca|tca overdose|sodium channel blockade
+Beta-blocker toxicity|beta blocker overdose
+Calcium channel blocker toxicity|ccb overdose
+Hypothermia (Osborn waves)|osborn|osborn waves|j waves|hypothermia
+Pulmonary embolism (right heart strain)|pe|s1q3t3|right heart strain|rv strain
+COPD pattern
+Raised intracranial pressure|cerebral t waves|sah t waves
+Hyperthyroidism
+Hypothyroidism`.split("\n").map(x=>{const p=x.split("|");return {n:p[0],al:p.slice(1)}}).sort((a,b)=>a.n.localeCompare(b.n));
+
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));
+const today=new Date();today.setHours(0,0,0,0);
+const START=new Date(2026,11,22);
+const dayNo=Math.max(1,Math.floor(Math.round((today-START)/864e5)/7)+1);
+let store={};try{store=JSON.parse(localStorage.getItem("strip-v3"))||{}}catch(e){}
+const save=()=>{try{localStorage.setItem("strip-v3",JSON.stringify(store))}catch(e){}};
+let mode="daily",pIdx=0,sel=-1,matches=[];const practice={};
+function cur(){if(mode==="daily"){const x=ALL[(dayNo-1)%ALL.length];let st=store[dayNo];if(!st||st.id!==x.id)st=store[dayNo]={id:x.id,g:null};return {x,st,label:"Strip of the Day · week "+dayNo}}
+  practice[pIdx]=practice[pIdx]||{g:null};return {x:ALL[pIdx],st:practice[pIdx],label:"Strip of the Day practice"}}
+const seedOf=id=>id.split("").reduce((s,c)=>s*31+c.charCodeAt(0),7)>>>0;
+function grid(W,H){let g="";for(let x=0;x<=W;x+=10)g+=`<line x1="${x}" x2="${x}" y1="0" y2="${H}" stroke="var(--${x%50?"gs":"gl"})" stroke-width="${x%50?0.7:1.3}"/>`;for(let v=0;v<=H;v+=10)g+=`<line y1="${v}" y2="${v}" x1="0" x2="${W}" stroke="var(--${v%50?"gs":"gl"})" stroke-width="${v%50?0.7:1.3}"/>`;return g}
+const path=(y,x0,y0,i0,i1)=>{let d="";for(let i=i0;i<i1;i++)d+=(i===i0?"M":"L")+(x0+i-i0)+" "+(y0-y[i]*100).toFixed(1);return `<path d="${d}" fill="none" stroke="var(--trace)" stroke-width="2" stroke-linejoin="round"/>`};
+const cal=(x,y0)=>`<path d="M${x} ${y0}H${x+10}V${y0-100}H${x+35}V${y0}H${x+45}" fill="none" stroke="var(--trace)" stroke-width="2"/>`;
+function draw(x){
+  const svg=$("#trace");
+  if(x.kind==="strip"){N=1500;const y=new Float64Array(N);x.gen(y,rng(seedOf(x.id)));
+    svg.setAttribute("viewBox","0 0 1500 300");svg.setAttribute("class","s");
+    svg.innerHTML=grid(1500,300)+path(y,0,175,0,N)+`<text x="8" y="22" font-size="18" font-weight="700" fill="var(--trace)">II</text>`;
+    $("#kind").innerHTML="<b>Rhythm strip</b> · lead II, 6 seconds";return}
+  const G=x.G,RR=60/G.rate,beats=[];for(let t=0.35;t<10.4;t+=RR)beats.push(t);
+  const n=2500,W=2560,H=1000,rowH=250;let out=grid(W,H);
+  const sig={};const all=Object.keys(BASE);for(const k of all)sig[k]=leadSignal(Object.assign({},BASE[k],x.ov[k]||{}),G,beats,n);
+  LEADS.forEach((row,ri)=>{const y0=ri*rowH+150;out+=cal(5,y0);row.forEach((ld,ci)=>{const i0=ci*625;out+=path(sig[ld],60+i0,y0,i0,i0+625)+`<text x="${66+i0}" y="${y0-95}" font-size="22" font-weight="700" fill="var(--trace)">${ld}</text>`+(ci?`<line x1="${60+i0}" x2="${60+i0}" y1="${y0-25}" y2="${y0+25}" stroke="var(--trace)" stroke-width="2"/>`:"")})});
+  const y0=3*rowH+150;out+=cal(5,y0)+path(sig.II,60,y0,0,2500)+`<text x="66" y="${y0-95}" font-size="22" font-weight="700" fill="var(--trace)">II</text>`;
+  svg.setAttribute("viewBox",`0 0 ${W} ${H}`);svg.setAttribute("class","t");svg.innerHTML=out;
+  $("#kind").innerHTML="<b>12-lead ECG</b> · with lead II rhythm strip";
+}
+function render(){
+  const {x,st}=cur();draw(x);
+  $("#play").hidden=!!st.g;
+  if(st.g){const ok=st.g===x.a;
+    $("#result").innerHTML=`<div class="res" style="--c:var(--${ok?"hit":"miss"})"><div class="v">${ok?"✅ Got it":"❌ Not this time"}</div>${ok?"":`<div class="note">You said ${esc(st.g)}</div>`}<h2>${esc(x.a)}</h2>
+    <div class="note">${esc(x.ctx)}</div><ul>${x.see.map(s=>`<li>${esc(s)}</li>`).join("")}</ul><p><b>Teaching pearl.</b> ${esc(x.pearl)}</p>${LINK[x.id]?`<p><a class="more" href="https://litfl.com/${LINK[x.id]}/" target="_blank" rel="noopener">Learn more in the LITFL ECG Library <span aria-hidden="true">↗</span></a></p>`:""}
+    <div class="share"><button class="btn pri" id="copy">Copy result</button>${mode==="daily"?`<span class="note" id="next"></span>`:`<button class="link" id="back">Back to this week's tracing</button>`}</div><div id="copyBox"></div></div>`;
+    $("#copy").onclick=copy;const b=$("#back");if(b)b.onclick=()=>{$("#pick").value="d";setMode("d")};tick();
+  }else $("#result").innerHTML="";
+}
+let tm;function tick(){clearInterval(tm);const n=$("#next");if(!n)return;const f=()=>{const m=new Date(START);m.setDate(m.getDate()+7*dayNo);const s=Math.max(0,m-new Date());n.textContent=`Next tracing in ${Math.floor(s/864e5)}d ${Math.floor(s%864e5/36e5)}h (new every Tuesday)`};f();tm=setInterval(f,30000)}
+function copy(){const {x,st,label}=cur();const t=`${label} · ${x.kind==="12"?"12-lead":"rhythm strip"} · ${st.g===x.a?"✅":"❌"}`;
+  const fb=()=>{$("#copyBox").innerHTML=`<textarea class="copy" readonly>${esc(t)}</textarea>`;const a=$("#copyBox textarea");a.focus();a.select()};
+  try{navigator.clipboard.writeText(t).then(()=>flash("Copied. Paste it in the group chat."),fb)}catch(e){fb()}}
+function flash(t){const e=$("#toast");e.textContent=t;e.classList.add("on");clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove("on"),2200)}
+function guess(name){const {st}=cur();if(st.g)return;const q=name.trim().toLowerCase();
+  const e=NAMES.find(d=>d.n.toLowerCase()===q)||NAMES.find(d=>d.al.includes(q));
+  if(!e){flash("Pick an answer from the list");return}
+  st.g=e.n;if(mode==="daily")save();$("#q").value="";closeSug();render();window.scrollTo({top:document.getElementById("result").offsetTop-80,behavior:"smooth"})}
+function find(q){q=q.trim().toLowerCase();if(!q)return [];
+  const sc=d=>{const n=d.n.toLowerCase();if(n.startsWith(q))return 0;if(n.split(/[\s,()-]+/).some(w=>w.startsWith(q)))return 1;if(d.al.some(a=>a.startsWith(q)))return 2;if(n.includes(q)||d.al.some(a=>a.includes(q)))return 3;return 9};
+  return NAMES.map(d=>[sc(d),d]).filter(x=>x[0]<9).sort((a,b)=>a[0]-b[0]).slice(0,8).map(x=>x[1])}
+function showSug(){const ul=$("#sug");matches=find($("#q").value);sel=matches.length?0:-1;if(!matches.length){closeSug();return}
+  ul.innerHTML=matches.map((d,i)=>`<li role="option" data-i="${i}" class="${i===sel?"on":""}">${esc(d.n)}</li>`).join("");ul.hidden=false;$("#q").setAttribute("aria-expanded","true")}
+function closeSug(){$("#sug").hidden=true;$("#q").setAttribute("aria-expanded","false");matches=[];sel=-1}
+const hl=()=>document.querySelectorAll("#sug li").forEach((li,i)=>li.classList.toggle("on",i===sel));
+$("#q").addEventListener("input",showSug);
+$("#q").addEventListener("keydown",e=>{if(!matches.length)return;if(e.key==="ArrowDown"){e.preventDefault();sel=(sel+1)%matches.length;hl()}else if(e.key==="ArrowUp"){e.preventDefault();sel=(sel-1+matches.length)%matches.length;hl()}else if(e.key==="Escape")closeSug();else if(e.key==="Enter"&&sel>=0){e.preventDefault();guess(matches[sel].n)}});
+$("#sug").addEventListener("mousedown",e=>{const li=e.target.closest("li");if(li){e.preventDefault();guess(matches[+li.dataset.i].n)}});
+$("#q").addEventListener("blur",()=>setTimeout(closeSug,120));
+$("#ask").addEventListener("submit",e=>{e.preventDefault();const v=$("#q").value.trim().toLowerCase();if(sel>=0&&matches.length&&!NAMES.some(d=>d.n.toLowerCase()===v))guess(matches[sel].n);else guess(v)});
+function setMode(v){if(v==="d")mode="daily";else{mode="practice";pIdx=+v}closeSug();$("#q").value="";render()}
+$("#pick").innerHTML=`<option value="d">This week's tracing</option>`+ALL.map((x,i)=>`<option value="${i}">Week ${i+1} · ${x.kind==="12"?"12-lead":"strip"}${i>=dayNo?" (preview)":""}</option>`).join("");
+$("#pick").addEventListener("change",e=>setMode(e.target.value));
+$("#date").textContent=`Week ${dayNo} · new tracing every Tuesday`;
+render();
+{const m=location.hash.match(/^#w(\d+)$/),s=document.getElementById("pick");if(m&&s&&s.options[+m[1]]){s.selectedIndex=+m[1];s.dispatchEvent(new Event("change"))}}
+}
+</script>
+</body></html>
